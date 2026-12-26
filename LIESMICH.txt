@@ -1,0 +1,30 @@
+MODELLGARAGE
+
+Damit die App auf dem Handy ohne Internet startet, muss sie einmal von einer
+eigenen https-Adresse geladen und installiert werden. Kostenlos geht das zum
+Beispiel mit GitHub Pages.
+
+1. Auf github.com ein Konto anlegen und ein neues öffentliches Repository
+   mit dem Namen "modellgarage" erstellen.
+2. Alle Dateien aus diesem Ordner dort hochladen (Add file > Upload files).
+3. Unter Settings > Pages als Branch "main" und den Ordner "/ (root)" wählen
+   und speichern. Nach kurzer Zeit steht dort die Adresse der App.
+4. Die Adresse in Chrome auf dem Handy öffnen, im Menü "Zum Startbildschirm
+   hinzufügen" oder "App installieren" wählen. Am PC in Chrome oder Edge
+   ebenso über das Installieren-Symbol in der Adresszeile.
+
+Öffentlich ist dabei nur das leere Programm. Deine Autos und Fotos liegen im
+Speicher des jeweiligen Geräts und werden nirgendwohin hochgeladen. Lade
+deshalb keine CSV und keine Sicherung in das Repository.
+
+ZWEI GERÄTE
+Handy und PC gleichen sich nicht von selbst ab. Unter "Daten" eine Sicherung
+speichern, auf das andere Gerät kopieren und dort laden.
+
+SICHERUNG
+Wer die Browserdaten löscht, löscht auch die Sammlung auf diesem Gerät.
+Speichere die Sicherung daher regelmäßig an einem anderen Ort.
+
+NEUE VERSION EINSPIELEN
+Dateien im Repository ersetzen. Die Nummer in sw.js muss sich dabei erhöhen,
+sonst zeigt das Gerät weiter die alte Fassung.
