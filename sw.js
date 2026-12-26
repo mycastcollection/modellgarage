@@ -1,5 +1,5 @@
 // Hält die App offline verfügbar. Bei Änderungen an der App die Nummer erhöhen.
-const CACHE = 'modellgarage-6';
+const CACHE = 'modellgarage-8';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
