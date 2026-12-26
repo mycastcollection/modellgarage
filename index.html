@@ -31,6 +31,7 @@ h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;font-weight:800}
 nav{display:flex;gap:4px}
 nav button{background:none;color:var(--on)}nav button[aria-current=page]{background:var(--on);color:#fff}
 #q{min-height:58px;font-size:20px;border:0;background:#fff;color:#1d1613;padding-inline:18px;border-radius:14px}
+.such{display:grid;grid-template-columns:1fr auto;gap:10px}@media(max-width:640px){#scan span{display:none}#scan{padding-inline:17px!important}}#scan{display:flex;gap:8px;align-items:center;background:var(--on);color:#fff;border-radius:14px}
 #q::placeholder{color:#6a5d56}
 #ans{min-height:34px;margin-top:12px;font-size:19px;font-weight:700}
 #ans button{margin-left:10px;background:var(--on);color:#fff}
@@ -39,7 +40,7 @@ nav button{background:none;color:var(--on)}nav button[aria-current=page]{backgro
 <header><div class="w">
   <div class="top"><h1>Modellgarage</h1>
   <nav aria-label="Bereiche"><button data-v="autos">Autos</button><button data-v="orte">Standorte</button><button data-v="daten">Daten</button></nav></div>
-  <input id="q" type="search" autocomplete="off" placeholder="Habe ich das schon?" aria-label="Sammlung durchsuchen">
+  <div class="such"><input id="q" type="search" autocomplete="off" placeholder="Habe ich das schon?" aria-label="Sammlung durchsuchen"><button id="scan" aria-label="Karte scannen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg><span>Scannen</span></button></div>
   <div id="ans" aria-live="polite"></div>
 </div></header>
 <div class="w" id="notes"></div>
@@ -49,7 +50,7 @@ nav button{background:none;color:var(--on)}nav button[aria-current=page]{backgro
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px 14px;align-items:start}
 .car{display:block;width:100%;text-align:left;padding:0;background:none;border-radius:12px;font-weight:400}
 .pic{display:block;position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--tile)}
-.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic svg{position:absolute;inset:auto 7% 14%;width:86%}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}.pic img.voll{object-fit:cover}.pic svg{position:absolute;inset:auto 7% 14%;width:86%}
 .pic b{position:absolute;right:8px;top:8px;background:var(--on);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px}
 .car strong{display:block;margin-top:8px;line-height:1.25;overflow-wrap:anywhere}.car small{display:block;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
 .day{grid-column:1/-1;padding-top:10px}.list{grid-template-columns:minmax(0,1fr);gap:0}.list .car{display:grid;grid-template-columns:88px 1fr;gap:0 14px;padding:8px 0;border-bottom:1px solid var(--line);border-radius:0}.list .pic{grid-row:1/4}.list .car strong{margin:0;align-self:end}
@@ -77,6 +78,7 @@ nav button{background:none;color:var(--on)}nav button[aria-current=page]{backgro
   <p class="soft" id="stat" style="margin-top:6px"></p>
   <div class="job"><div><h3>Sammlung aus Excel oder CSV übernehmen</h3><p>Du kannst die Datei weiter pflegen und jederzeit neu laden. Neue Zeilen kommen dazu, geänderte werden aktualisiert, Fotos bleiben am Auto.</p></div><div class="row"><button class="go" data-pick="csv">Datei wählen</button></div></div>
   <div class="job"><div><h3>Garage-Export übernehmen</h3><p>Die Excel-Datei aus HW Collectors Garage. Die App sucht zu jedem Hot Wheels das passende Auto und füllt nur leere Felder, auch den Kaufpreis. Was sie nicht findet, kannst du zuordnen oder neu anlegen.</p></div><div class="row"><button data-pick="hwc">Export wählen</button></div></div>
+  <div class="job"><div><h3>Lücken aus den Wikis füllen</h3><p>Sucht für Hot Wheels und Matchbox fehlende Beschreibungen und Gussnummern anhand des Codes und füllt nur leere Felder. Lass die App dabei geöffnet. Du kannst jederzeit anhalten und später weitermachen.</p><p id="wst" role="status"></p></div><div class="row"><button id="wfb">Starten</button></div></div>
   <div class="job"><div><h3>Viele Fotos auf einmal zuordnen</h3><p>Die App zeigt dir jedes Foto und schlägt Autos ohne Foto vor, die kurz vor der Aufnahme gekauft wurden. Du tippst das richtige an. Heißt eine Datei wie der Hersteller-Code, geht es von selbst. Du kannst jederzeit aufhören und später mit denselben Dateien weitermachen.</p></div><div class="row"><button data-pick="fotos">Fotos wählen</button></div></div>
   <div class="job"><div><h3>Nachschlageliste laden</h3><p>Eine Excel- oder CSV-Datei mit Modelldaten, die du nicht besitzen musst. Beim Eintragen schlägt die App daraus Marke, Serie, Jahr und Farbe vor.</p></div><div class="row"><button data-pick="ref">Liste wählen</button><button id="refx" class="bad">Leeren</button></div></div>
   <div class="job"><div><h3>Sicherung und zweites Gerät</h3><p>Die Sicherung enthält alles samt Fotos. Auf dem anderen Gerät geladen, wird sie mit dem Bestand dort zusammengeführt. Bei Unterschieden gilt die neuere Änderung.</p></div><div class="row"><button class="go" id="bak">Sicherung speichern</button><button data-pick="bak">Sicherung laden</button></div></div>
@@ -88,7 +90,7 @@ nav button{background:none;color:var(--on)}nav button[aria-current=page]{backgro
 <style>
 dialog{width:min(680px,100%);max-width:100%;max-height:100dvh;margin:auto;border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1d1613b3}
 .in{padding:20px}.in>*+*{margin-top:16px}
-#dlg .big{aspect-ratio:3/2;border-radius:0}#dlg .big img{object-fit:contain}
+#dlg .big{aspect-ratio:3/2;border-radius:0}#dlg .big img.voll,#dlg .big img{object-fit:contain}
 dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 18px;margin:0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}.step{display:grid;grid-template-columns:44px 1fr 44px;gap:12px;align-items:center;text-align:center}.step button{padding:0;font-size:26px;line-height:1}.step button:disabled{opacity:.3}textarea{min-height:88px;resize:vertical}
 .ort{display:flex;flex-wrap:wrap;gap:8px}.ort span{background:var(--track);color:var(--on);border-radius:8px;padding:6px 12px;font-weight:700}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.form label{font-size:14px;color:var(--soft)}.form label>*{display:block;margin-top:3px;font-size:16px;color:var(--ink)}.wide{grid-column:1/-1}
@@ -97,6 +99,7 @@ dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 18px;margin:
 #zl{height:min(400px,50vh);overflow-y:auto}#zl button{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:8px 4px;font-weight:400}#zl button:hover{background:var(--tile)}#zl svg{width:100%;display:block}#zl strong,#zl small{display:block;line-height:1.3;overflow-wrap:anywhere}#zl small{color:var(--soft);font-size:14px}
 @media(max-width:760px){.zz{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}.zz .row button{flex:1;padding-inline:8px}#zc button{flex:none!important}#zl{height:auto;max-height:none;overflow:visible}.zp{aspect-ratio:3/2}}
 details{margin-top:12px}summary{min-height:44px;display:list-item;padding-block:10px;font-weight:600;cursor:pointer}details .form{margin-top:6px}
+.sv{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}.sv video{width:100%;height:100%;object-fit:cover;display:block}.sv i{position:absolute;inset:35% 10%;border:3px solid var(--track);border-radius:10px;box-shadow:0 0 0 999px #0007}
 .gi{padding-block:14px;border-bottom:1px solid var(--line)}.gi strong,.gi small{display:block}.gi>button{display:block;width:100%;text-align:left;margin-top:8px;font-weight:400}.gi .row{margin-top:8px}
 .mehr{display:grid;gap:12px}.mehr img{width:100%;display:block;border-radius:12px}
 .wl{max-height:340px;overflow-y:auto}#sug button{display:block;width:100%;text-align:left;margin-top:6px;font-weight:400}
@@ -144,7 +147,7 @@ const wh=x=>`<circle cx="${x}" cy="63" r="14" fill="#26211f"/><circle cx="${x}" 
 return `<svg viewBox="0 0 180 82" aria-hidden="true"><ellipse cx="90" cy="77" rx="84" ry="4" fill="#0003"/><path d="${b}" fill="${f}"/><path d="M8 52h165v12H7z" fill="#0002"/><path d="${g}" fill="#25323a"/><path d="M160 45h9v6h-9z" fill="#fff3c4"/>${wh(43)}${wh(136)}</svg>`};
 const where=c=>LOC.filter(k=>c[k]).map(k=>lab(k,c[k]));
 const tile=c=>`<button class="car" data-id="${esc(c.id)}"><span class="pic" ${c.photo?`data-th="${esc(c.id)}"`:''}>${draw(c)}</span><strong>${esc(title(c))}</strong><small>${esc([c.maker,c.code].filter(Boolean).join(' · '))}</small><small>${esc(LOC.map(k=>c[k]).filter(Boolean).join(' / '))}</small></button>`;
-const setImg=(el,blob)=>{if(!blob||!el.isConnected)return;const i=new Image,u=URL.createObjectURL(blob);i.alt='';i.onload=i.onerror=()=>URL.revokeObjectURL(u);i.src=u;el.querySelector('svg')?.replaceWith(i)};
+const setImg=(el,blob)=>{if(!blob||!el.isConnected)return;const i=new Image,u=URL.createObjectURL(blob);i.alt='';i.onload=()=>{URL.revokeObjectURL(u);if(i.naturalWidth/i.naturalHeight<1.36)i.className='voll'};i.onerror=()=>URL.revokeObjectURL(u);i.src=u;el.querySelector('svg')?.replaceWith(i)};
 const thumbs=root=>root.querySelectorAll('[data-th]').forEach(async e=>{const k=e.dataset.th;delete e.dataset.th;setImg(e,await get('thumbs',k).catch(()=>0))});
 
 /* Autos und Schnellcheck */
@@ -167,7 +170,7 @@ function orte(){let L=live().filter(c=>path.every((p,i)=>(c[LOC[i]]||'')===p));c
  const K=[...m.keys()].sort((a,b)=>!a-!b||col.compare(a,b)),deep=k&&K.some(Boolean);
  $('bays').innerHTML=deep?K.map(v=>`<button class="bay" data-b="${esc(v)}">${esc(v?lab(k,v):'Ohne '+LN[k])}<small>${num(m.get(v))} ${m.get(v)===1?'Auto':'Autos'}</small></button>`).join(''):'';
  const show=!deep||path.length>1?L:[];$('here').innerHTML=show.slice(0,300).map(tile).join('')+(show.length>300?`<p class="soft">Weitere ${num(show.length-300)} über die Suche.</p>`:'');thumbs($('here'))}
-function daten(){const L=live(),P=L.filter(c=>isP(c.price));$('stat').textContent=`${num(L.length)} Autos, davon ${num(L.filter(c=>c.photo).length)} mit Foto. Nachschlageliste: ${num(ref.length)} Einträge.`+(P.length?` Bezahlt: ${geld(P.reduce((a,c)=>a+ +c.price,0))} für ${num(P.length)} Autos mit Kaufpreis.`:'')+(ls.get('bak')?` Letzte Sicherung: ${ls.get('bak')}.`:' Noch keine Sicherung.')+' Fassung 9.'}
+function daten(){const L=live(),P=L.filter(c=>isP(c.price));$('stat').textContent=`${num(L.length)} Autos, davon ${num(L.filter(c=>c.photo).length)} mit Foto. Nachschlageliste: ${num(ref.length)} Einträge.`+(P.length?` Bezahlt: ${geld(P.reduce((a,c)=>a+ +c.price,0))} für ${num(P.length)} Autos mit Kaufpreis.`:'')+(ls.get('bak')?` Letzte Sicherung: ${ls.get('bak')}.`:' Noch keine Sicherung.')+' Fassung 10.';if(!wl)wstat()}
 function render(){for(const v of['autos','orte','daten'])$(v).hidden=v!==view;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));brands();autos();if(view==='orte')orte();if(view==='daten')daten();$('add').hidden=view==='daten';notes()}
 function notes(){let h='';if(live().some(c=>c.demo))h+='<p><span>Das sind Beispielautos. Sie verschwinden, sobald du deine Liste lädst.</span><button id="nodemo">Beispiele entfernen</button></p>';if(!idb)h+='<p>Dieser Browser speichert hier nichts dauerhaft. Eingaben gehen beim Schließen verloren.</p>';$('notes').innerHTML=h}
 
@@ -211,13 +214,13 @@ function wtabs(t){const T=[];for(const b of t.split(/^\{\|/m).slice(1)){const L=
 const wmarke=n=>{const N=' '+nrm(n).replace(/[^\p{L}\p{N}]+/gu,' ')+' ',al={chevy:'Chevrolet',vw:'Volkswagen',corvette:'Chevrolet',camaro:'Chevrolet',mustang:'Ford'};let b='';const cn=new Map;for(const c of live())if(c.make&&!/^(custom|formula 1|hot wheels)/i.test(c.make)){const k=nrm(c.make).replace(/[^\p{L}\p{N}]+/gu,' ');if(N.includes(' '+k+' ')&&k.length>=nrm(b).length)cn.set(c.make,(cn.get(c.make)||0)+1),b=c.make}
  const best=[...cn].filter(x=>x[0].length===b.length).sort((x,y)=>y[1]-x[1])[0]?.[0];return best||Object.entries(al).find(([k])=>N.includes(' '+k+' '))?.[1]||''};
 const wbj=n=>{const m=/^'?(\d{4}|\d{2})\b(?!\s*\/)/.exec(n);if(!m)return'';if(m[1].length===4)return/^(19|20)/.test(m[1])?m[1]:'';return(+m[1]<=new Date().getFullYear()%100+1?'20':'19')+m[1]};
-async function wsuche(wiki,frage,code){const u=`https://${wiki}.fandom.com/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(frage)}&gsrlimit=${code?10:5}&gsrnamespace=0&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&origin=*`;
- const a=new AbortController,t=setTimeout(()=>a.abort(),20000);let j;try{const x=await fetch(u,{signal:a.signal});if(!x.ok)throw Error('HTTP '+x.status);j=await x.json()}finally{clearTimeout(t)}
- const out=[];for(const p of(j.query?.pages||[]).sort((x,y)=>x.index-y.index)){const w=p.revisions?.[0]?.slots?.main?.content;if(!w)continue;const tpl=/\{\{\s*casting([\s\S]*?)\}\}/i.exec(w)?.[1]||'',guss=wtxt(/\|\s*number\s*=\s*([^|\n}]*)/i.exec(tpl)?.[1]||'');
+function wzeilen(p,wiki,code){const out=[];const w=p.revisions?.[0]?.slots?.main?.content;if(!w)return out;const tpl=/\{\{\s*casting([\s\S]*?)\}\}/i.exec(w)?.[1]||'',guss=wtxt(/\|\s*number\s*=\s*([^|\n}]*)/i.exec(tpl)?.[1]||'');
   for(const[m,R]of wtabs(w)){if(m.toy==null)continue;for(const r of R){const v=k=>m[k]==null||!r[m[k]]?'':wtxt(r[m[k]].t),toy=v('toy');if(!toy||(code&&!cmp(toy).includes(cmp(code))))continue;const own=m.name==null;if(!own&&!code)continue;
    const name=(own?p.title:v('name')).replace(/^['’]/,'').replace(/\s*\((New|Moving Parts|Super Chase)\)/i,'').trim();
-   out.push({seite:own&&m.color!=null,wiki,titel:p.title,maker:WK[wiki][0],make:wmarke(name),name,year:wbj(name),rel:/\d{4}/.exec(v('rel'))?.[0]||'',nr:v('nr'),series:v('series'),color:v('color'),desc:v('desc'),code:toy.split(/[\s\/,(]/)[0],cast:own?guss:'',wheel:v('wheel'),land:v('land'),scale:'1:64'})}}}
- return out}
+   out.push({seite:own&&m.color!=null,wiki,titel:p.title,maker:WK[wiki][0],make:wmarke(name),name,year:wbj(name),rel:/\d{4}/.exec(v('rel'))?.[0]||'',nr:v('nr'),series:v('series'),color:v('color'),desc:v('desc'),code:toy.split(/[\s\/,(]/)[0],cast:own?guss:'',wheel:v('wheel'),land:v('land'),scale:'1:64'})}}return out}
+async function wsuche(wiki,frage,code){const u=`https://${wiki}.fandom.com/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(frage)}&gsrlimit=${code?10:5}&gsrnamespace=0&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&origin=*`;
+ const a=new AbortController,t=setTimeout(()=>a.abort(),20000);let j;try{const x=await fetch(u,{signal:a.signal});if(!x.ok)throw Error('HTTP '+x.status);j=await x.json()}finally{clearTimeout(t)}
+ return(j.query?.pages||[]).sort((x,y)=>x.index-y.index).flatMap(p=>wzeilen(p,wiki,code))}
 let wres=[];
 bd.addEventListener('click',e=>{const w=e.target.closest('[data-w]');
  if(w){const x=wres[+w.dataset.w],neu=!draft.id;let n=0,alt=0;for(const k of['maker','make','name','year','rel','nr','series','color','desc','code','cast','wheel','land','scale']){if(!x[k])continue;const f=$('f-'+k),v=f.value.trim();if(!v||(neu&&v!==x[k])){f.value=x[k];n++}else if(cmp(v)!==cmp(x[k]))alt++}draft=read();
@@ -231,6 +234,48 @@ bd.addEventListener('click',e=>{const w=e.target.closest('[data-w]');
    const have=new Set(live().map(c=>cmp(c.code).slice(0,5)).filter(x=>x.length>4));
    box.innerHTML=wres.length?`<span class="soft">${code&&!per?'Der Code steht nicht im Wiki. Treffer nach Modell:':'Welches ist es?'}</span><div class="wl">`+wres.map((x,i)=>`<button type="button" data-w="${i}"><b>${esc(x.name)}</b>${have.has(cmp(x.code))&&!draft.id?' <b>(schon in deiner Sammlung)</b>':''}<br>${esc([x.color,x.series,x.rel,x.code].filter(Boolean).join(' · '))}</button>`).join('')+'</div>':'<p class="soft">Im Wiki nichts gefunden.</p>'}
   catch(x){console.warn(x);if(box.isConnected)box.innerHTML=`<p class="soft">${navigator.onLine?'Das Wiki antwortet gerade nicht. Bitte später noch einmal versuchen.':'Dafür brauchst du Internet.'}</p>`}})});
+/* Luecken nacheinander fuellen, mit Pause zwischen den Abfragen */
+let wl=false;const wmerk=()=>{try{return new Set(JSON.parse(ls.get('wx')||'[]'))}catch{return new Set}},wbase=c=>/^[a-z0-9]{5}/i.exec(c.code||'')?.[0].toUpperCase()||'';
+const woffen=()=>{const x=wmerk();return live().filter(c=>!c.demo&&['hotwheels','matchbox'].includes(cmp(c.maker))&&(!c.desc||!c.cast)&&wbase(c)&&!x.has(c.id))};
+const wstat=t=>{$('wst').textContent=t??(()=>{const n=woffen().length;return n?`${num(n)} Autos mit Lücken.`:'Keine offenen Lücken.'})();$('wfb').textContent=wl?'Anhalten':'Starten'};
+const wjson=async(wiki,q)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),20000);try{const x=await fetch(`https://${wiki}.fandom.com/api.php?${q}&format=json&formatversion=2&origin=*`,{signal:a.signal});if(!x.ok)throw Error('HTTP '+x.status);return await x.json()}finally{clearTimeout(t)}};
+$('wfb').onclick=async()=>{if(wl){wl=false;return}if(framed){wstat('Das geht nur in der installierten App.');return}if(!navigator.onLine){wstat('Dafür brauchst du Internet.');return}
+ wl=true;const pause=ms=>new Promise(r=>setTimeout(r,ms)),S=new Map,merk=wmerk(),L=woffen(),gr=new Map;for(const c of L){const k=cmp(c.maker)+'|'+wbase(c);gr.has(k)?gr.get(k).push(c.id):gr.set(k,[c.id])}
+ let n=0,ok=0,err=0;wstat(`0 von ${num(L.length)} geprüft`);
+ for(const[k,ids]of gr){if(!wl)break;const[wiki,code]=k.split('|');try{
+   const T=((await wjson(wiki,`action=query&list=search&srsearch=${code}&srlimit=12&srnamespace=0`)).query?.search||[]).map(x=>x.title).filter(t=>!/^List of|Collection \(|Series \(|designs$|^\d{4} |Baseplates/i.test(t)).slice(0,6),neu=T.filter(t=>!S.has(wiki+t));
+   if(neu.length){await pause(400);for(const p of(await wjson(wiki,`action=query&prop=revisions&rvprop=content&rvslots=main&titles=${encodeURIComponent(neu.join('|'))}`)).query?.pages||[])S.set(wiki+p.title,p)}
+   const Z=T.flatMap(t=>S.has(wiki+t)?wzeilen(S.get(wiki+t),wiki,code):[]).filter(x=>x.seite);
+   for(const id of ids){const c=cars.get(id);n++;if(!c||c.del)continue;const mk=wset(c.make),u=[...wset(c.name,c.ext,c.alias)].filter(x=>!mk.has(x)&&x.length>1),fc=cmp(title(c))+cmp(c.ext)+cmp(c.alias);
+    let R=Z.filter(x=>{const v=wset(x.name),kurz=cmp(x.name.replace(/^\d\d(\d\d)?\s/,''));return(c.cast&&cmp(c.cast)===cmp(x.cast))||fc.includes(kurz)||(u.length&&u.filter(y=>v.has(y)).length/u.length>=.5)});
+    if(R.length>1){const f=wset(c.color),pk=x=>[...wset(x.color)].filter(y=>f.has(y)&&!/^(metalflake|metallic|matte|gloss|pearl|dark|light)$/.test(y)).length,m=Math.max(...R.map(pk));R=m?R.filter(x=>pk(x)===m):[]}
+    if(R.length>1&&new Set(R.map(x=>x.desc)).size>1)R=[];
+    const d={};if(R[0])for(const f of['desc','cast','wheel','land'])if(!c[f]&&R[0][f])d[f]=R[0][f];if(Object.keys(d).length){await save({...c,...d,upd:Date.now()});ok++}const e=cars.get(id);if(!e.desc||!e.cast)merk.add(id)}
+   err=0}catch(e){console.warn(e);n+=ids.length;if(++err>=3){wl=false;wstat(`Das Wiki antwortet gerade nicht. ${num(ok)} Autos ergänzt, den Rest später noch einmal starten.`);ls.set('wx',JSON.stringify([...merk]));return}await pause(5000)}
+  ls.set('wx',JSON.stringify([...merk]));wstat(`${num(n)} von ${num(L.length)} geprüft, ${num(ok)} ergänzt`);await pause(900)}
+ const f=!wl;wl=false;wstat(f?`Angehalten: ${num(ok)} Autos ergänzt.`:`Fertig: ${num(ok)} Autos ergänzt${L.length-ok?`, bei ${num(L.length-ok)} stand nichts Eindeutiges im Wiki`:''}.`);brands()};
+
+/* Karte scannen: Texterkennung laeuft auf dem Geraet */
+let ocr=null,cam=null;const OF=['tesseract.min.js','worker.min.js','tesseract-core-simd-lstm.wasm.js','eng.traineddata.gz'];
+const ocrStart=()=>ocr||=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const x=document.createElement('script');x.src=OF[0];x.onload=ok;x.onerror=()=>no(Error('Die Texterkennung fehlt. Bitte alle Dateien der Fassung hochladen.'));document.head.append(x)});const b=new URL('.',location.href).href,w=await Tesseract.createWorker('eng',1,{workerPath:b+OF[1],corePath:b+OF[2],langPath:b.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',gzip:true});await w.setParameters({tessedit_pageseg_mode:'11'});return w})().catch(e=>{ocr=null;throw e});
+/* Mattel-Codes: drei Buchstaben und zwei Ziffern oder ein Buchstabe und vier Ziffern */
+const ZI={O:'0',Q:'0',D:'0',U:'0',I:'1',L:'1',Z:'2',A:'4',S:'5',G:'6',T:'7',B:'8'},BU={0:'O',1:'I',2:'Z',4:'A',5:'S',6:'G',7:'T',8:'B'},zif=c=>/\d/.test(c)?c:ZI[c]||'',bu=c=>/[A-Z]/.test(c)?c:BU[c]||'';
+const lies=t=>{const H=new Set(live().flatMap(c=>[wbase(c)]).filter(Boolean));for(const m of t.toUpperCase().matchAll(/(?:^|[^A-Z0-9])([A-Z0-9]{5,8})\s?[-–—~]\s?([A-Z0-9]{3,5})(?![A-Z0-9])/gm)){let k=m[1];if(k.length>5)k=k.replace(/J[I1]+J/,'J').replace(/J[I1](?=[A-Z])/,'J').replace(/[OQ]0|0[OQ]/,'0');if(k.length>6||/^(19|20)\d\d$/.test(m[2])||!/\d/.test(k.slice(-2)))continue;const V=k.length===6?[...k].map((_,i)=>k.slice(0,i)+k.slice(i+1)):[k],aus=V.flatMap(v=>{const e=zif(v[3])+zif(v[4]),a=bu(v[0]);if(e.length<2||!a)return[];const A=bu(v[1])+bu(v[2]),B=zif(v[1])+zif(v[2]),o=[];if(/\d\d/.test(v.slice(1,3))){if(B.length===2)o.push(a+B+e)}else{const M=bu(v[1])+zif(v[2]);/* I und O kommen in Mattel-Codes vorn nicht vor */if(/[\dOI]/.test(v[2])&&M.length===2)o.push(a+M+e);if(A.length===2)o.push(a+A+e);if(M.length===2)o.push(a+M+e)}return o});if(!aus.length)continue;const b=aus.find(x=>H.has(x));if(b)return b;if(k.length===5&&!/[IO]/.test(aus[0].slice(0,3)))return aus[0]}return''};
+const vorber=(q,x,y,w,h,z)=>{const c=document.createElement('canvas');c.width=Math.round(w*z);c.height=Math.round(h*z);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(q,x,y,w,h,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),p=d.data,H=new Uint32Array(256);for(let i=0;i<p.length;i+=4)H[p[i+1]]++;const n=p.length/4;let a=0,b=255,s=0;while(s<n*.02)s+=H[a++];s=0;while(s<n*.02)s+=H[b--];const f=255/Math.max(1,b-a);for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=Math.max(0,Math.min(255,(p[i+1]-a)*f));g.putImageData(d,0,0);return c};
+const camAus=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};dlg.addEventListener('close',camAus);
+async function scannen(){camAus();draft=null;bd.dataset.id='';bd.innerHTML=`<div class="in" id="sc"><h2>Karte scannen</h2><p>Halte den Code oben auf der Kartenrückseite in den Rahmen, zum Beispiel JJK07-N521.</p><div class="sv"><video playsinline muted></video><i></i></div><p class="soft" id="ss" role="status">Kamera wird gestartet …</p><div class="row"><button data-pick="karte">Foto wählen</button><button id="tippen">Code eintippen</button><button data-a="x">Schließen</button></div></div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+ const box=$('sc'),st=t=>{if(box.isConnected&&$('ss'))$('ss').textContent=t};let w;
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});if(!box.isConnected||!dlg.open){s.getTracks().forEach(t=>t.stop());return}cam=s}catch(e){box.querySelector('.sv').hidden=true;st(e?.name==='NotAllowedError'?'Die Kamera ist nicht freigegeben. Du kannst ein Foto wählen oder den Code eintippen.':'Hier gibt es keine Kamera. Du kannst ein Foto wählen oder den Code eintippen.');return}
+ const v=box.querySelector('video'),mein=cam;v.srcObject=cam;await v.play().catch(()=>{});st('Texterkennung wird geladen …');try{w=await ocrStart()}catch(e){st(e.message);return}st('Suche den Code …');const G=[];let gr=0;
+ while(cam===mein&&box.isConnected){if(v.videoWidth){const r=v.getBoundingClientRect(),z=Math.max(r.width/v.videoWidth,r.height/v.videoHeight),bw=r.width*.8/z,bh=r.height*.3/z,c=vorber(v,(v.videoWidth-bw)/2,(v.videoHeight-bh)/2,bw,bh,Math.min(2,[600,900,420][gr++%3]/bw));const k=lies((await w.recognize(c)).data.text);if(cam!==mein||!box.isConnected)return;if(k){st('Gelesen: '+k);if(G.includes(k)){navigator.vibrate?.(60);camAus();treffer(k);return}G.push(k);if(G.length>4)G.shift()}}await new Promise(r=>setTimeout(r,120))}}
+async function karte(f){camAus();bd.innerHTML='<div class="in"><h2>Karte lesen</h2><p role="status">Der Code wird gesucht …</p></div>';if(!dlg.open)dlg.showModal();const w=await ocrStart(),b=await createImageBitmap(f),z=Math.min(2.5,1600/Math.max(b.width,b.height));let k='';
+ const g=Math.max(z,Math.min(1.2,1900/b.width));for(const[y,h,f]of[[0,.55,1],[0,.55,.65],[0,.35,1.3],[.4,.6,1]]){k=lies((await w.recognize(vorber(b,0,b.height*y,b.width,b.height*h,g*f))).data.text);if(k)break}b.close();treffer(k)}
+function treffer(k){draft=null;bd.dataset.id='';bd.innerHTML=`<div class="in" id="sc"><h2>${k?'Code '+esc(k):'Kein Code gefunden'}</h2>${k?'':'<p>Geh näher heran, vermeide Spiegelungen, oder tippe den Code ein.</p>'}<label class="row">Code <input id="tc" value="${esc(k)}" autocomplete="off" autocapitalize="characters" style="width:150px"></label><div id="te"></div><div class="row"><button class="go" id="ein">Auto eintragen</button><button id="noch">Nächste Karte</button><button data-a="x">Schließen</button></div></div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;pruef()}
+const pruef=()=>{const k=cmp($('tc').value),L=k.length>3?live().filter(c=>cmp(c.code).startsWith(k)||(c.alias||'').split(/[ ,]+/).some(a=>cmp(a).startsWith(k))):[];$('te').innerHTML=k.length>3?`<p style="font-size:20px;font-weight:700">${L.length?`Ja, ${num(L.length)}-mal vorhanden`:'Noch nicht in deiner Sammlung'}</p>${L.length?`<div class="grid" style="margin-top:12px">${L.slice(0,6).map(tile).join('')}</div>`:''}`:'';thumbs($('te'))};
+bd.addEventListener('input',e=>{if(e.target.id==='tc')pruef()});
+bd.addEventListener('click',e=>{const i=e.target.id;if(i==='noch')scannen();if(i==='tippen'){camAus();treffer('');bd.querySelector('h2').textContent='Code eintippen';bd.querySelector('#sc>p')?.remove();$('tc').focus()}if(i==='ein'){const c=$('tc').value.trim().toUpperCase();form({date:day(),code:c});if(c&&navigator.onLine)$('wiki').click()}});
+$('scan').onclick=()=>framed?toast('Scannen geht nur in der installierten App.'):scannen();
+
 /* Fotos */
 const shrink=async(f,max,ql)=>{const b=await createImageBitmap(f),s=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(Error('Bild nicht lesbar')),'image/jpeg',ql))};
 const addPhoto=async(id,f)=>{const big=await shrink(f,1200,.8),th=await shrink(big,360,.75);await put('photos',[[id,big]]);await put('thumbs',[[id,th]]);const t=Date.now();await save({...cars.get(id),photo:t,pf:f.name||'',upd:t})};
@@ -252,7 +297,7 @@ bd.addEventListener('click',e=>{const z=e.target.closest('[data-z]'),f=e.target.
  if(k==='back')guard(async()=>{zi--;const h=zh.at(-1);if(h&&h[0]===zi){zh.pop();zok--;const[,o,ob]=h;if(ob){await put('photos',[[o.id,ob[0]]]);await put('thumbs',[[o.id,ob[1]]])}await save({...o,upd:Date.now()})}zeig()})});
 dlg.addEventListener('close',()=>{if(dlg.classList.contains('zu')){dlg.classList.remove('zu');URL.revokeObjectURL(zurl);render()}});
 let pickId=null,kind=null;
-function pick(k,id){kind=k;pickId=id;const f=$('file');f.value='';f.multiple=k==='fotos';f.accept={csv:'.xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ref:'.xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',hwc:'.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',bak:'',foto:'image/*',fotos:'image/*'}[k];f.click()}
+function pick(k,id){kind=k;pickId=id;const f=$('file');f.value='';f.multiple=k==='fotos';f.accept={csv:'.xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ref:'.xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',hwc:'.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',bak:'',foto:'image/*',fotos:'image/*',karte:'image/*'}[k];f.click()}
 $('file').addEventListener('change',()=>{const fs=[...$('file').files];if(!fs.length)return;guard(async()=>{
  if(kind==='foto'){await addPhoto(pickId,fs[0]);render();await detail(pickId);toast('Foto gespeichert.')}
  if(kind==='fotos'){const by=new Map;for(const c of live())for(const k of[c.code,title(c)]){const x=cmp(k);if(x)by.set(x,by.has(x)&&by.get(x)!==c.id?null:c.id)}
@@ -260,6 +305,7 @@ $('file').addEventListener('change',()=>{const fs=[...$('file').files];if(!fs.le
   render();$('toast').hidden=true;if(miss.length){zq=miss;zi=0;zh=[];zok=ok;zfarbe='';zeig()}else toast(num(ok)+' Fotos zugeordnet.'+(skip?` ${num(skip)} waren schon erledigt.`:''))}
  if(kind==='csv'||kind==='ref')await csvStep(fs[0],kind);
  if(kind==='hwc')await garage(fs[0]);
+ if(kind==='karte')await karte(fs[0]);
  if(kind==='bak')await loadBak(fs[0])})});
 
 /* CSV */
@@ -277,7 +323,7 @@ async function xlsx(buf){const V=new DataView(buf),u=new Uint8Array(buf),td=new 
  for(const row of T(sh,'row')){const r=[];let j=-1;for(const c of row.children){const q=/^[A-Z]+/.exec(c.getAttribute('r')||'');j=q?[...q[0]].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1:j+1;const t=c.getAttribute('t'),v=T(c,'v')[0]?.textContent??'';r[j]=t==='s'?S[+v]??'':t==='inlineStr'?txt(c):t==='e'?'':v}w=Math.max(w,r.length);R.push(r)}
  return R.map(r=>Array.from({length:w},(_,i)=>r[i]??'')).filter(r=>r.some(x=>x.trim()))}
 async function csvStep(f,k){const buf=await f.arrayBuffer();let t,R;if(new Uint8Array(buf,0,2).join()==='80,75')R=await xlsx(buf);else{try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1252').decode(buf)}
- R=parse(t)}if(R.length<2){toast('In der Datei stehen keine Zeilen unter der Überschrift.');return}const H=R[0].map((h,i)=>h.trim()||'Spalte '+(i+1)),used=new Set;
+ R=parse(t)}if(k==='csv'&&R.slice(0,5).some(r=>{const h=r.map(cmp);return h.includes('artikelnummer')&&h.includes('gussformnummer')&&h.includes('modellname')})){await garage(f);return}if(R.length<2){toast('In der Datei stehen keine Zeilen unter der Überschrift.');return}const H=R[0].map((h,i)=>h.trim()||'Spalte '+(i+1)),used=new Set;
  const map={};for(const[key,,syn]of F){let i=-1;for(const s of syn.split('|')){i=H.findIndex((h,j)=>!used.has(j)&&cmp(h)===s);if(i>=0)break}map[key]=i;if(i>=0)used.add(i)}
  imp={R:R.slice(1),H,k};
  bd.innerHTML=`<div class="in"><h2>${num(imp.R.length)} Zeilen gefunden</h2><p>Welche Spalte gehört zu welchem Feld?</p><div class="form">${F.map(([key,l])=>`<label>${l}<select id="m-${key}"><option value="-1">nicht vorhanden</option>${H.map((h,i)=>`<option value="${i}" ${map[key]===i?'selected':''}>${esc(h)}${imp.R[0][i]?' ('+esc(imp.R[0][i].slice(0,22))+')':''}</option>`).join('')}</select></label>`).join('')}</div>${k==='csv'&&live().some(c=>!c.demo)?'<label class="row"><input type="checkbox" id="rep" style="width:22px;min-height:22px"> Vorhandene Autos entfernen, die nicht in der Datei stehen</label>':''}<div class="row"><button class="go" id="imp">Übernehmen</button><button data-a="x">Abbrechen</button></div></div>`;if(!dlg.open)dlg.showModal()}
@@ -364,7 +410,7 @@ async function start(h={}){await open();for(const c of await all('cars').catch((
  if(!cars.size)await save(DEMO.map((d,i)=>({id:'demo'+i,demo:true,make:d[0],name:d[1],maker:d[2],code:'BSP'+String(i+1).padStart(2,'0'),color:d[3],place:d[4],drawer:d[5],box:d[6],slot:d[7],add:100-i,upd:1})));
  if(h.q){q=h.q;$('q').value=q}if(h.view)view=h.view;render();if(h.draft)form(h.draft)}
 window.claude?.hot?.snapshot(()=>({q,view,draft}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-if(!framed&&(location.protocol==='https:'||location.hostname==='localhost')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const sw=navigator.serviceWorker;if(sw){const alt=!!sw.controller;sw.addEventListener('controllerchange',()=>alt&&toast('Eine neue Fassung ist da. Bitte die App schließen und neu öffnen.',0,1));sw.register('sw.js').catch(()=>{})}}
+if(!framed&&(location.protocol==='https:'||location.hostname==='localhost')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const sw=navigator.serviceWorker;if(sw){const alt=!!sw.controller;sw.addEventListener('controllerchange',()=>alt&&toast('Eine neue Fassung ist da. Bitte die App schließen und neu öffnen.',0,1));sw.register('sw.js').catch(()=>{});/* Texterkennung im Leerlauf vorladen, damit sie offline da ist */if(alt)setTimeout(async()=>{try{for(const f of OF)if(!await caches.match(f))await(await fetch(f)).arrayBuffer()}catch{}},4000)}}
 }
 </script>
 </body>

@@ -28,3 +28,9 @@ Speichere die Sicherung daher regelmäßig an einem anderen Ort.
 NEUE VERSION EINSPIELEN
 Dateien im Repository ersetzen. Die Nummer in sw.js muss sich dabei erhöhen,
 sonst zeigt das Gerät weiter die alte Fassung.
+
+SCANNER
+Die Texterkennung läuft auf dem Gerät, Kamerabilder werden nicht hochgeladen.
+Dazu gehören tesseract.min.js, worker.min.js, tesseract-core-simd-lstm.wasm.js
+und eng.traineddata.gz (Tesseract.js und Tesseract OCR, Apache-Lizenz 2.0).
+Diese vier Dateien bleiben bei künftigen Fassungen unverändert.
