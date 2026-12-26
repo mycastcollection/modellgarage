@@ -52,14 +52,14 @@ nav button{background:none;color:var(--on)}nav button[aria-current=page]{backgro
 .pic img{width:100%;height:100%;object-fit:cover;display:block}.pic svg{position:absolute;inset:auto 7% 14%;width:86%}
 .pic b{position:absolute;right:8px;top:8px;background:var(--on);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px}
 .car strong{display:block;margin-top:8px;line-height:1.25;overflow-wrap:anywhere}.car small{display:block;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
-.list{grid-template-columns:minmax(0,1fr);gap:0}.list .car{display:grid;grid-template-columns:88px 1fr;gap:0 14px;padding:8px 0;border-bottom:1px solid var(--line);border-radius:0}.list .pic{grid-row:1/4}.list .car strong{margin:0;align-self:end}
+.day{grid-column:1/-1;padding-top:10px}.list{grid-template-columns:minmax(0,1fr);gap:0}.list .car{display:grid;grid-template-columns:88px 1fr;gap:0 14px;padding:8px 0;border-bottom:1px solid var(--line);border-radius:0}.list .pic{grid-row:1/4}.list .car strong{margin:0;align-self:end}
 #add{position:fixed;z-index:6;right:max(16px,calc(50vw - 600px));bottom:22px;min-height:56px;border-radius:28px;padding-inline:24px;box-shadow:0 4px 14px #0004}
 @media(max-width:640px){.bar{grid-template-columns:1fr 1fr}#add{bottom:76px}.grid:not(.list){grid-template-columns:1fr 1fr}}
 </style>
 <main class="w">
 <section id="autos">
   <div class="bar"><select id="fm" aria-label="Hersteller filtern"></select><select id="fb" aria-label="Marke filtern"></select>
-  <select id="so" aria-label="Sortierung"><option value="neu">Zuletzt gekauft</option><option value="name">Marke und Modell</option><option value="year">Baujahr</option><option value="ohne">Ohne Foto zuerst</option></select>
+  <select id="so" aria-label="Sortierung"><option value="neu">Zuletzt gekauft</option><option value="kauf">Nach Kauf, gruppiert</option><option value="name">Marke und Modell</option><option value="year">Baujahr</option><option value="ohne">Ohne Foto zuerst</option></select>
   <button id="vt"></button></div>
   <div id="grid" class="grid"></div><div id="more" style="height:1px"></div>
 </section>
@@ -76,7 +76,7 @@ nav button{background:none;color:var(--on)}nav button[aria-current=page]{backgro
 <section id="daten" hidden><h2>Daten</h2>
   <p class="soft" id="stat" style="margin-top:6px"></p>
   <div class="job"><div><h3>Sammlung aus Excel oder CSV übernehmen</h3><p>Du kannst die Datei weiter pflegen und jederzeit neu laden. Neue Zeilen kommen dazu, geänderte werden aktualisiert, Fotos bleiben am Auto.</p></div><div class="row"><button class="go" data-pick="csv">Datei wählen</button></div></div>
-  <div class="job"><div><h3>Viele Fotos auf einmal zuordnen</h3><p>Der Dateiname muss dem Hersteller-Code oder dem Namen des Autos entsprechen, zum Beispiel HDG71.jpg.</p></div><div class="row"><button data-pick="fotos">Fotos wählen</button></div></div>
+  <div class="job"><div><h3>Viele Fotos auf einmal zuordnen</h3><p>Die App zeigt dir jedes Foto und schlägt Autos ohne Foto vor, die kurz vor der Aufnahme gekauft wurden. Du tippst das richtige an. Heißt eine Datei wie der Hersteller-Code, geht es von selbst. Du kannst jederzeit aufhören und später mit denselben Dateien weitermachen.</p></div><div class="row"><button data-pick="fotos">Fotos wählen</button></div></div>
   <div class="job"><div><h3>Nachschlageliste laden</h3><p>Eine Excel- oder CSV-Datei mit Modelldaten, die du nicht besitzen musst. Beim Eintragen schlägt die App daraus Marke, Serie, Jahr und Farbe vor.</p></div><div class="row"><button data-pick="ref">Liste wählen</button><button id="refx" class="bad">Leeren</button></div></div>
   <div class="job"><div><h3>Sicherung und zweites Gerät</h3><p>Die Sicherung enthält alles samt Fotos. Auf dem anderen Gerät geladen, wird sie mit dem Bestand dort zusammengeführt. Bei Unterschieden gilt die neuere Änderung.</p></div><div class="row"><button class="go" id="bak">Sicherung speichern</button><button data-pick="bak">Sicherung laden</button></div></div>
   <div class="job"><div><h3>Als CSV ausgeben</h3><p>Lässt sich in Excel öffnen oder in Memento einlesen. Ohne Fotos.</p></div><div class="row"><button id="csvx">CSV speichern</button></div></div>
@@ -88,9 +88,14 @@ nav button{background:none;color:var(--on)}nav button[aria-current=page]{backgro
 dialog{width:min(680px,100%);max-width:100%;max-height:100dvh;margin:auto;border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1d1613b3}
 .in{padding:20px}.in>*+*{margin-top:16px}
 #dlg .big{aspect-ratio:3/2;border-radius:0}#dlg .big img{object-fit:contain}
-dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 18px;margin:0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 18px;margin:0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}.step{display:grid;grid-template-columns:44px 1fr 44px;gap:12px;align-items:center;text-align:center}.step button{padding:0;font-size:26px;line-height:1}.step button:disabled{opacity:.3}textarea{min-height:88px;resize:vertical}
 .ort{display:flex;flex-wrap:wrap;gap:8px}.ort span{background:var(--track);color:var(--on);border-radius:8px;padding:6px 12px;font-weight:700}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.form label{font-size:14px;color:var(--soft)}.form label>*{display:block;margin-top:3px;font-size:16px;color:var(--ink)}.wide{grid-column:1/-1}
+.zu{width:min(1100px,100%)}.zz{display:grid;grid-template-columns:3fr 2fr;gap:20px;padding:20px}.zp{background:var(--tile);border-radius:12px;overflow:hidden;aspect-ratio:4/3}.zp img{width:100%;height:100%;object-fit:contain;display:block}.zz p{margin-block:10px}.zr>*+*{margin-top:12px}
+#zc{gap:2px}#zc button{padding:8px;background:none;line-height:0}#zc i{display:block;width:26px;height:26px;border-radius:50%;border:1px solid var(--soft)}#zc button[aria-pressed=true]{background:var(--ink)}
+#zl{height:min(400px,50vh);overflow-y:auto}#zl button{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:8px 4px;font-weight:400}#zl button:hover{background:var(--tile)}#zl svg{width:100%;display:block}#zl strong,#zl small{display:block;line-height:1.3;overflow-wrap:anywhere}#zl small{color:var(--soft);font-size:14px}
+@media(max-width:760px){.zz{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}.zz .row button{flex:1;padding-inline:8px}#zc button{flex:none!important}#zl{height:auto;max-height:none;overflow:visible}.zp{aspect-ratio:3/2}}
+.mehr{display:grid;gap:12px}.mehr img{width:100%;display:block;border-radius:12px}
 #sug button{display:block;width:100%;text-align:left;margin-top:6px;font-weight:400}
 #toast{position:fixed;z-index:20;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 16px;display:flex;gap:12px;align-items:center}#toast button{background:none;color:inherit;text-decoration:underline}
 </style>
@@ -99,10 +104,11 @@ dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 18px;margin:
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const F=[['maker','Hersteller','hersteller|manufacturer|firma'],['make','Marke','marke|automarke|brand|make'],['name','Modell','modell|modellname|name|bezeichnung|titel|model|fahrzeug'],['year','Baujahr','baujahr|jahr|year'],['rel','Erschienen','erschieneninjahr|erschienen|erscheinungsjahr|modelljahr'],['nr','Lfd-Nr.','lfdnr|laufendenummer|nr'],['seg','Segment','segment'],['sort','Sortiment','sortiment'],['series','Serie','serie|series|reihe|set'],['color','Farbe','farbe|color|colour'],['code','Hersteller-Code','herstellercode|code|artikelnummer|artikelnr|toynumber|sku'],['date','Gekauft','gekauft|kaufdatum|gekauftam|purchasedate'],['cast','Guss','guss|casting|tool'],['hw','Hot Wheels Sammlung','hotwheelssammlung'],['insta','Post auf Insta','postaufinsta|insta|instagram'],['place','Standort','standort|ort|turm'],['drawer','Schublade','schublade|drawer'],['box','Box','box|kiste'],['slot','Fach','fach|slot'],['note','Notiz','notiz|notizen|bemerkung|kommentar']];
-const LOC=['place','drawer','box','slot'],LN={place:'Standort',drawer:'Schublade',box:'Box',slot:'Fach'},DT=['date','insta'],COPY=['maker','make','name','year','rel','nr','seg','sort','series','color','code','cast','hw'];
-const title=c=>{const n=c.name||'',m=c.make||'';return(!m||nrm(n).startsWith(nrm(m))?n:m+' '+n).trim()||c.code||'Ohne Namen'};
+const F=[['maker','Hersteller','hersteller|manufacturer|firma'],['make','Marke','marke|automarke|brand|make'],['name','Modell','modell|modellname|name|bezeichnung|titel|model|fahrzeug'],['ext','Zusatz','zusatz'],['alias','Auch gesucht als','alias|auchgesuchtals'],['year','Baujahr','baujahr|jahr|year'],['rel','Erschienen','erschieneninjahr|erschienen|erscheinungsjahr|modelljahr'],['nr','Lfd-Nr.','lfdnr|laufendenummer|nr'],['seg','Segment','segment'],['sort','Sortiment','sortiment'],['series','Serie','serie|series|reihe|set'],['color','Farbe','farbe|color|colour'],['desc','Beschreibung','beschreibung|description'],['code','Hersteller-Code','herstellercode|code|artikelnummer|artikelnr|toynumber|sku'],['date','Gekauft','gekauft|kaufdatum|gekauftam|purchasedate'],['price','Kaufpreis','kaufpreis|preis|price|bezahlt'],['cast','Guss','guss|casting|tool'],['hw','Hot Wheels Sammlung','hotwheelssammlung'],['scale','Maßstab','massstab|scale'],['auto','Auto auf Insta','autoaufinsta'],['insta','Post auf Insta','postaufinsta|insta|instagram'],['itext','Insta Text','instatext'],['place','Standort','standort|ort|turm'],['drawer','Schublade','schublade|drawer'],['box','Box','box|kiste'],['slot','Fach','fach|slot'],['note','Notiz','notiz|notizen|bemerkung|kommentar']];
+const LOC=['place','drawer','box','slot'],LN={place:'Standort',drawer:'Schublade',box:'Box',slot:'Fach'},DT=['date','insta'],LONG=['desc','itext','note'],COPY=['maker','make','name','ext','desc','scale','year','rel','nr','seg','sort','series','color','code','cast','hw'];
+const title=c=>{const n=c.name||'',m=c.make||'';return(!m||(' '+nrm(n)+' ').includes(' '+nrm(m)+' ')?n:m+' '+n).trim()||c.code||'Ohne Namen'};
 const iso=v=>{let m;if(/^\d{5}(\.\d+)?$/.test(v))return new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5).toISOString().slice(0,10);if(m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(v))return`${m[3]}-${m[2].padStart(2,0)}-${m[1].padStart(2,0)}`;return/^\d{4}-\d\d-\d\d/.test(v)?v.slice(0,10):v};
+const eur=v=>{v=String(v??'').trim();let x=v.replace(/€|eur(o)?/i,'').replace(/\s/g,'');if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');return x&&isFinite(x)?(+x).toFixed(2):v},isP=v=>v!==''&&v!=null&&isFinite(v),geld=v=>isP(v)?(+v).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):v||'';
 const ger=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v.split('-').reverse().join('.'):v,lab=(k,v)=>/^\d/.test(v)?LN[k]+' '+v:v;
 const nrm=s=>String(s??'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,''),cmp=s=>nrm(s).replace(/[^\p{L}\p{N}]/gu,'');
 const col=new Intl.Collator('de',{numeric:true,sensitivity:'base'}),num=n=>n.toLocaleString('de-DE');
@@ -118,8 +124,8 @@ const all=s=>idb?tx(s,'readonly',o=>o.getAll()):Promise.resolve([...mem[s].value
 const put=(s,list)=>idb?tx(s,'readwrite',o=>{for(const[k,v]of list)o.put(v,k)}):Promise.resolve(list.forEach(([k,v])=>mem[s].set(k,v)));
 const clear=s=>idb?tx(s,'readwrite',o=>{o.clear()}):Promise.resolve(mem[s].clear());
 
-let cars=new Map,ref=[],view='autos',q='',path=[],mode=ls.get('mode')||'grid',shown=[],n=0,draft=null,busy=false;
-const idx=c=>{c._t=[title(c),c.maker,c.code,c.series,c.year,c.color,c.cast,c.seg,c.sort,c.nr].map(x=>' '+nrm(x).replace(/[^\p{L}\p{N}]+/gu,' ')+' '+cmp(x)).join(' ');return c};
+let cars=new Map,ref=[],view='autos',q='',path=[],mode=ls.get('mode')||'grid',qt,shown=[],n=0,last=null,days=null,seq=[],draft=null,busy=false;
+const idx=c=>{c._t=[title(c),c.ext,c.alias,c.maker,c.code,c.series,c.year,c.color,c.cast,c.seg,c.sort,c.nr].map(x=>' '+nrm(x).replace(/[^\p{L}\p{N}]+/gu,' ')+' '+cmp(x)).join(' ');return c};
 const clean=c=>{const{_t,...o}=c;return o};
 const live=()=>[...cars.values()].filter(c=>!c.del);
 const save=async list=>{list=[].concat(list);await put('cars',list.map(c=>[c.id,clean(c)]));for(const c of list)cars.set(c.id,idx(c))};
@@ -127,7 +133,8 @@ const guard=async f=>{if(busy)return;busy=true;try{await f()}catch(e){console.er
 
 /* Gezeichnetes Auto, solange kein Foto da ist */
 const CL=[['dunkelblau|navy','#1f3a78'],['hellblau|turkis|turquoise','#4fb4d8'],['blau|blue','#2464c4'],['rot|red','#cf2a27'],['grun|green|oliv','#2f8250'],['gelb|yellow','#f2c21b'],['orange','#ee7420'],['schwarz|black','#33302f'],['weiss|white|creme|beige','#ece6dc'],['silber|silver|grau|grey|gray|chrom','#a3a9ae'],['lila|violett|purple','#7346a6'],['pink|rosa','#e26a9c'],['braun|brown|bronze|kupfer','#87553a'],['gold','#c49a3a']];
-const draw=c=>{const k=nrm(c.color),f=(CL.find(([r])=>new RegExp(r).test(k))||[0,'#9d918a'])[1],van=/\b(bus|van|transporter|truck|bulli|t1|t2|t3|pickup|lkw|kombi)\b/.test(nrm(c.name));
+const hex=c=>{const k=nrm(c.color);return(CL.find(([r])=>new RegExp(r).test(k))||[0,'#9d918a'])[1]};
+const draw=c=>{const f=hex(c),van=/\b(bus|van|transporter|truck|bulli|t1|t2|t3|pickup|lkw|kombi)\b/.test(nrm(c.name));
 const b=van?'M8 58V24q0-12 13-12h108q13 0 20 11l13 19q10 2 10 12v10H8z':'M6 56q0-14 17-16l25-4q20-20 46-20 26 0 43 20l24 5q13 3 13 15v8H6z',g=van?'M20 22h28v18H20zM54 22h30v18H54zM90 22h36q8 0 12 7l7 11H90z':'M60 36q14-13 31-13v13zM97 23q18 0 29 13H97z';
 const wh=x=>`<circle cx="${x}" cy="63" r="14" fill="#26211f"/><circle cx="${x}" cy="63" r="7" fill="#d5d0cc"/><circle cx="${x}" cy="63" r="2.5" fill="#26211f"/>`;
 return `<svg viewBox="0 0 180 82" aria-hidden="true"><ellipse cx="90" cy="77" rx="84" ry="4" fill="#0003"/><path d="${b}" fill="${f}"/><path d="M8 52h165v12H7z" fill="#0002"/><path d="${g}" fill="#25323a"/><path d="M160 45h9v6h-9z" fill="#fff3c4"/>${wh(43)}${wh(136)}</svg>`};
@@ -139,12 +146,12 @@ const thumbs=root=>root.querySelectorAll('[data-th]').forEach(async e=>{const k=
 /* Autos und Schnellcheck */
 const find=s=>{const t=nrm(s).split(/\s+/).map(cmp).filter(Boolean);if(!t.length)return{hit:live(),near:false};const A=live(),whole=cmp(s);let hit=A.filter(c=>t.every(x=>c._t.includes(x.length<3?' '+x:x))||c._t.includes(whole));if(hit.length)return{hit,near:false};
 const sc=A.map(c=>[t.filter(x=>x.length>2&&c._t.includes(x)).length,c]).filter(x=>x[0]);const m=Math.max(0,...sc.map(x=>x[0]));return{hit:sc.filter(x=>x[0]===m).map(x=>x[1]),near:true}};
-const append=()=>{const part=shown.slice(n,n+48);if(!part.length)return;n+=part.length;$('grid').insertAdjacentHTML('beforeend',part.map(tile).join(''));thumbs($('grid'))};
+const append=()=>{const part=shown.slice(n,n+48);if(!part.length)return;n+=part.length;$('grid').insertAdjacentHTML('beforeend',part.map(c=>{const d=c.date||'';if(!days||d===last)return tile(c);last=d;return`<h3 class="day">${d?'Gekauft '+esc(ger(d)):'Ohne Kaufdatum'} <span class="soft">(${num(days.get(d))})</span></h3>`+tile(c)}).join(''));thumbs($('grid'))};
 function autos(){const r=find(q),b=$('fb').value,s=$('so').value;let L=r.hit;
  $('ans').innerHTML=!q.trim()?`${num(L.length)} Autos`:!r.near?`Ja, ${num(L.length)}-mal vorhanden`:`Nein, nicht gefunden${L.length?'. Ähnliche:':''}<button id="new">Eintragen</button>`;
  if(b)L=L.filter(c=>c.make===b);const h=$('fm').value;if(h)L=L.filter(c=>c.maker===h);if((b||h)&&!r.near)$('ans').firstChild.data+=`, ${num(L.length)} in der Auswahl`;
- const by={neu:(x,y)=>(x.date||'')<(y.date||'')?1:(x.date||'')>(y.date||'')?-1:(y.add||0)-(x.add||0),name:(x,y)=>col.compare(title(x),title(y)),year:(x,y)=>col.compare(y.year||'',x.year||''),ohne:(x,y)=>!!x.photo-!!y.photo}[s];
- shown=[...L].sort(by);n=0;$('grid').className='grid'+(mode==='list'?' list':'');$('vt').textContent=mode==='list'?'Kacheln':'Liste';
+ const byDate=(x,y)=>(x.date||'')<(y.date||'')?1:(x.date||'')>(y.date||'')?-1:(y.add||0)-(x.add||0);const by={neu:byDate,kauf:byDate,name:(x,y)=>col.compare(title(x),title(y)),year:(x,y)=>col.compare(y.year||'',x.year||''),ohne:(x,y)=>!!x.photo-!!y.photo}[s];
+ shown=[...L].sort(by);n=0;last=null;days=null;if(s==='kauf'){days=new Map;for(const c of shown)days.set(c.date||'',(days.get(c.date||'')||0)+1)}$('grid').className='grid'+(mode==='list'?' list':'');$('vt').textContent=mode==='list'?'Kacheln':'Liste';
  $('grid').innerHTML=shown.length?'':'<p class="soft" style="grid-column:1/-1;padding-block:24px">'+(live().length?'Hier passt nichts zur Auswahl.':'Noch keine Autos. Lade unter „Daten“ deine Excel-Datei oder trage das erste Auto ein.')+'</p>';append()}
 const io=new IntersectionObserver(e=>e[0].isIntersecting&&view==='autos'&&append(),{rootMargin:'900px'});io.observe($('more'));
 function brands(){for(const[id,k,t]of[['fm','maker','Alle Hersteller'],['fb','make','Alle Marken']]){const v=$(id).value,B=[...new Set(live().map(c=>c[k]).filter(Boolean))].sort(col.compare);$(id).innerHTML=`<option value="">${t}</option>`+B.map(b=>`<option>${esc(b)}</option>`).join('');if(B.includes(v))$(id).value=v}}
@@ -156,30 +163,32 @@ function orte(){let L=live().filter(c=>path.every((p,i)=>(c[LOC[i]]||'')===p));c
  const K=[...m.keys()].sort((a,b)=>!a-!b||col.compare(a,b)),deep=k&&K.some(Boolean);
  $('bays').innerHTML=deep?K.map(v=>`<button class="bay" data-b="${esc(v)}">${esc(v?lab(k,v):'Ohne '+LN[k])}<small>${num(m.get(v))} ${m.get(v)===1?'Auto':'Autos'}</small></button>`).join(''):'';
  const show=!deep||path.length>1?L:[];$('here').innerHTML=show.slice(0,300).map(tile).join('')+(show.length>300?`<p class="soft">Weitere ${num(show.length-300)} über die Suche.</p>`:'');thumbs($('here'))}
-function daten(){const L=live();$('stat').textContent=`${num(L.length)} Autos, davon ${num(L.filter(c=>c.photo).length)} mit Foto. Nachschlageliste: ${num(ref.length)} Einträge.`+(ls.get('bak')?` Letzte Sicherung: ${ls.get('bak')}.`:' Noch keine Sicherung.')}
+function daten(){const L=live(),P=L.filter(c=>isP(c.price));$('stat').textContent=`${num(L.length)} Autos, davon ${num(L.filter(c=>c.photo).length)} mit Foto. Nachschlageliste: ${num(ref.length)} Einträge.`+(P.length?` Bezahlt: ${geld(P.reduce((a,c)=>a+ +c.price,0))} für ${num(P.length)} Autos mit Kaufpreis.`:'')+(ls.get('bak')?` Letzte Sicherung: ${ls.get('bak')}.`:' Noch keine Sicherung.')+' Fassung 6.'}
 function render(){for(const v of['autos','orte','daten'])$(v).hidden=v!==view;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));brands();autos();if(view==='orte')orte();if(view==='daten')daten();$('add').hidden=view==='daten';notes()}
 function notes(){let h='';if(live().some(c=>c.demo))h+='<p><span>Das sind Beispielautos. Sie verschwinden, sobald du deine Liste lädst.</span><button id="nodemo">Beispiele entfernen</button></p>';if(!idb)h+='<p>Dieser Browser speichert hier nichts dauerhaft. Eingaben gehen beim Schließen verloren.</p>';$('notes').innerHTML=h}
 
 /* Detail und Formular */
 const dlg=$('dlg'),bd=$('body');
-async function detail(id){const c=cars.get(id);if(!c)return;draft=null;
- const rows=F.filter(([k])=>!LOC.includes(k)&&k!=='name'&&k!=='make'&&c[k]).map(([k,l])=>[l,DT.includes(k)?ger(c[k]):c[k]]).concat(Object.entries(c.extra||{}).filter(x=>x[1])),same=c.cast?live().filter(x=>x.cast===c.cast).length:0;
- bd.innerHTML=`<div class="pic big">${draw(c)}</div><div class="in"><h2>${esc(title(c))}</h2>${where(c).length?`<div class="ort">${where(c).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="soft">Kein Standort eingetragen.</p>'}<dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+async function detail(id){const c=cars.get(id);if(!c)return;draft=null;const at=seq.indexOf(id),ex=c.more||0;
+ const rows=F.filter(([k])=>!LOC.includes(k)&&k!=='name'&&k!=='make'&&k!=='ext'&&c[k]).map(([k,l])=>[l,DT.includes(k)?ger(c[k]):k==='price'?geld(c[k]):k==='hw'&&nrm(c[k])==='ja'?'✓':c[k]]).concat(Object.entries(c.extra||{}).filter(x=>x[1])),same=c.cast?live().filter(x=>x.cast===c.cast).length:0;
+ bd.innerHTML=`<div class="pic big">${draw(c)}</div><div class="in"><div class="step"><button data-a="prev" aria-label="Voriges Auto" ${at>0?'':'disabled'}>‹</button><div><h2>${esc(title(c))}</h2>${c.ext?`<p class="soft">${esc(c.ext)}</p>`:''}</div><button data-a="next" aria-label="Nächstes Auto" ${at>=0&&at<seq.length-1?'':'disabled'}>›</button></div>${where(c).length?`<div class="ort">${where(c).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="soft">Kein Standort eingetragen.</p>'}<dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
  ${same>1?`<button data-a="guss">Alle ${num(same)} Autos mit diesem Guss zeigen</button>`:''}<div class="row"><button class="go" data-a="edit">Bearbeiten</button><button data-a="foto">${c.photo?'Foto ersetzen':'Foto hinzufügen'}</button><button data-a="dup">Kopieren</button><button class="bad" data-a="del">Löschen</button></div>
- <p><a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent([c.maker,title(c),c.code].filter(Boolean).join(' '))}">Im Web nach diesem Modell suchen</a></p><button data-a="x">Schließen</button></div>`;
- bd.dataset.id=id;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;if(c.photo)setImg(bd.querySelector('.pic'),await get('photos',id).catch(()=>0))}
+ ${ex?'<div class="mehr">'+'<div></div>'.repeat(ex)+'</div>':''}<p><a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent([c.maker,title(c),c.code].filter(Boolean).join(' '))}">Im Web nach diesem Modell suchen</a></p><button data-a="x">Schließen</button></div>`;
+ bd.dataset.id=id;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;if(c.photo){const pic=bd.querySelector('.pic');setImg(pic,await get('photos',id).catch(()=>0))}const mm=[...bd.querySelectorAll('.mehr>div')];for(const[i,e]of mm.entries()){const b=await get('photos',id+'~'+(i+2)).catch(()=>0);if(b&&e.isConnected){const im=new Image;im.alt='Weiteres Foto';im.src=URL.createObjectURL(b);im.onload=()=>URL.revokeObjectURL(im.src);e.append(im)}}}
 function form(c){draft=c;bd.dataset.id=c.id||'';
- bd.innerHTML=`<form class="in" id="fm" novalidate><h2>${c.id?'Auto bearbeiten':'Auto eintragen'}</h2><div class="form">${F.map(([k,l])=>`<label class="${k==='note'||k==='name'?'wide':''}">${l}<input id="f-${k}" autocomplete="off" ${DT.includes(k)&&(!c[k]||/^\d{4}-\d\d-\d\d$/.test(c[k]))?'type="date"':''} value="${esc(c[k]??'')}"></label>${k==='name'?'<div id="sug" class="wide"></div>':''}`).join('')}</div><div class="row"><button class="go">Speichern</button><button type="button" data-a="x">Abbrechen</button></div></form>`;
+ bd.innerHTML=`<form class="in" id="fm" novalidate><h2>${c.id?'Auto bearbeiten':'Auto eintragen'}</h2><div class="form">${F.map(([k,l])=>`<label class="${k==='name'||LONG.includes(k)?'wide':''}">${l}${LONG.includes(k)?`<textarea id="f-${k}">${esc(c[k])}</textarea></label>`:`<input id="f-${k}" autocomplete="off" ${DT.includes(k)&&(!c[k]||/^\d{4}-\d\d-\d\d$/.test(c[k]))?'type="date"':''} ${k==='price'?'inputmode="decimal" placeholder="z. B. 2,99"':''} value="${esc(k==='price'&&isP(c[k])?c[k].replace('.',','):c[k]??'')}"></label>`}${k==='name'?'<div id="sug" class="wide"></div>':''}`).join('')}</div><div class="row"><button class="go">Speichern</button><button type="button" data-a="x">Abbrechen</button></div></form>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;$(c.id?'f-place':'f-name').focus()}
 const read=()=>{const o={...draft};for(const[k]of F)o[k]=$('f-'+k).value.trim();return o};
+const step=async d=>{const x=seq[seq.indexOf(bd.dataset.id)+d];if(!x)return;await detail(x);bd.querySelector(d>0?'[data-a=next]':'[data-a=prev]')?.focus()};
+dlg.addEventListener('keydown',e=>{if(draft||!bd.querySelector('.step'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 let sugg=[];
 bd.addEventListener('input',e=>{if(!draft)return;draft=read();if(!/f-(name|code)/.test(e.target.id)||draft.id)return;const v=cmp(e.target.value),k=e.target.id.slice(2);if(v.length<3){$('sug').innerHTML='';return}
  const seen=new Set;sugg=[];for(const r of[...live().filter(c=>!c.demo),...ref]){const s=k==='name'?cmp(title(r)):cmp(r[k]);if(!s.includes(v))continue;const key=cmp(r.maker)+cmp(r.code)+cmp(r.name)+cmp(r.color);if(seen.has(key))continue;seen.add(key);sugg.push(r);if(sugg.length>4)break}
  $('sug').innerHTML=sugg.length?'<span class="soft">Daten übernehmen von:</span>'+sugg.map((r,i)=>`<button type="button" data-s="${i}">${esc([title(r),r.maker,r.code,r.series,r.color].filter(Boolean).join(' · '))}${r.id&&cars.has(r.id)?' <b>(schon in deiner Sammlung)</b>':''}</button>`).join(''):''});
-bd.addEventListener('submit',e=>{e.preventDefault();guard(async()=>{const c=read();if(!c.name&&!c.code){toast('Bitte einen Namen oder Code eintragen.');return}const now=Date.now();if(!c.id){c.id=uid();c.add=now}c.upd=now;delete c.demo;await save(c);draft=null;dlg.close();render();toast('Gespeichert.')})});
+bd.addEventListener('submit',e=>{e.preventDefault();guard(async()=>{const c=read();c.price=eur(c.price);if(!c.name&&!c.code){toast('Bitte einen Namen oder Code eintragen.');return}const now=Date.now();if(!c.id){c.id=uid();c.add=now}c.upd=now;delete c.demo;await save(c);draft=null;dlg.close();render();toast('Gespeichert.')})});
 bd.addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){const r=sugg[s.dataset.s];for(const k of COPY)if(r[k])$('f-'+k).value=r[k];draft=read();$('sug').innerHTML='';return}
  const a=e.target.closest('[data-a]')?.dataset.a,id=bd.dataset.id,c=cars.get(id);if(!a)return;
- if(a==='x')dlg.close();if(a==='edit')form(clean(c));if(a==='guss'){dlg.close();$('fm').value=$('fb').value='';$('q').value=q=c.cast;view='autos';render();scrollTo(0,0)}if(a==='dup'){const{id:_,photo,add,src,insta,place,drawer,box,slot,...o}=clean(c);o.date=day();form(o)}if(a==='foto')pick('foto',id);
+ if(a==='x')dlg.close();if(a==='prev'||a==='next')step(a==='next'?1:-1);if(a==='edit')form(clean(c));if(a==='guss'){dlg.close();$('fm').value=$('fb').value='';$('q').value=q=c.cast;view='autos';render();scrollTo(0,0)}if(a==='dup'){const{id:_,photo,pf,more,add,src,imp,insta,auto,itext,place,drawer,box,slot,...o}=clean(c);o.date=day();form(o)}if(a==='foto')pick('foto',id);
  if(a==='del')guard(async()=>{await save({...c,del:true,upd:Date.now()});dlg.close();render();toast('„'+title(c)+'“ gelöscht.',()=>save({...c,del:false,upd:Date.now()}).then(render))})});
 dlg.addEventListener('close',()=>{draft=null});
 
@@ -188,14 +197,31 @@ dlg.addEventListener('close',()=>document.body.append($('toast')));
 
 /* Fotos */
 const shrink=async(f,max,ql)=>{const b=await createImageBitmap(f),s=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(Error('Bild nicht lesbar')),'image/jpeg',ql))};
-const addPhoto=async(id,f)=>{const big=await shrink(f,1200,.8),th=await shrink(big,360,.75);await put('photos',[[id,big]]);await put('thumbs',[[id,th]]);const t=Date.now();await save({...cars.get(id),photo:t,upd:t})};
+const addPhoto=async(id,f)=>{const big=await shrink(f,1200,.8),th=await shrink(big,360,.75);await put('photos',[[id,big]]);await put('thumbs',[[id,th]]);const t=Date.now();await save({...cars.get(id),photo:t,pf:f.name||'',upd:t})};
+/* Zuordnungsmodus: Foto zeigen, passendes Auto antippen */
+let zq=[],zi=0,zh=[],zok=0,zfarbe='',zurl='';
+const zday=f=>{const m=/(20\d\d)(\d\d)(\d\d)/.exec(f.name);if(m)return m.slice(1).join('-');return new Date(f.lastModified).toLocaleDateString('sv-SE')};
+const zlist=()=>{const d=zday(zq[zi]),t=$('zs').value.trim();let L=t?find(t).hit:live().filter(c=>!c.photo);const C=new Map;for(const c of L)C.set(hex(c),(C.get(hex(c))||0)+1);if(zfarbe&&C.has(zfarbe))L=L.filter(c=>hex(c)===zfarbe);
+ const rk=c=>!c.date?2:c.date<=d?0:1;L=[...L].sort((a,b)=>!!a.photo-!!b.photo||rk(a)-rk(b)||(a.date<b.date?1:a.date>b.date?-1:0)*(rk(a)===1?-1:1));
+ $('zc').innerHTML=[...CL.map(x=>[x[1],x[0].split('|')[0]]),['#9d918a','andere']].filter(x=>C.has(x[0])).map(([h,n])=>`<button data-f="${h}" aria-pressed="${h===zfarbe}" aria-label="Farbe ${n}" title="${n}"><i style="background:${h}"></i></button>`).join('');
+ $('zl').innerHTML=L.slice(0,40).map(c=>`<button data-z="${esc(c.id)}"><span>${draw(c)}</span><span><strong>${esc(title(c))}</strong><small>${esc([c.color,c.maker,c.code].filter(Boolean).join(' · '))}</small><small>${c.photo?'Hat schon ein Foto, wird ersetzt':esc(c.date?'Gekauft '+ger(c.date):'')}</small></span></button>`).join('')||'<p class="soft">Kein passendes Auto gefunden.</p>';$('zl').scrollTop=0};
+function zeig(){URL.revokeObjectURL(zurl);if(zi>=zq.length){dlg.close();render();toast(num(zok)+' Fotos zugeordnet.');return}draft=null;const f=zq[zi];zurl=URL.createObjectURL(f);dlg.classList.add('zu');bd.dataset.id='';
+ bd.innerHTML=`<div class="zz"><div><div class="zp"><img src="${zurl}" alt="Foto ${esc(f.name)}"></div><p class="soft">Foto ${num(zi+1)} von ${num(zq.length)}, aufgenommen am ${ger(zday(f))}</p><div class="row"><button data-n="back" ${zi?'':'disabled'}>Zurück</button><button data-n="skip">Überspringen</button><button data-n="end">Beenden</button></div></div><div class="zr"><h2>Welches Auto ist das?</h2><input id="zs" type="search" autocomplete="off" placeholder="Name oder Code" aria-label="Auto suchen"><div id="zc" class="row"></div><div id="zl"></div></div></div>`;
+ zlist();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;if(matchMedia('(pointer:fine)').matches)$('zs').focus()}
+const znimm=id=>guard(async()=>{const c=cars.get(id),f=zq[zi],old=clean(c),ob=c.photo?[await get('photos',id),await get('thumbs',id)]:null;try{await addPhoto(id,f)}catch(e){if(e?.name==='QuotaExceededError')throw e;toast('Dieses Bild lässt sich nicht lesen.');return}zh.push([zi,old,ob]);zok++;zi++;zeig()});
+bd.addEventListener('input',e=>{if(e.target.id==='zs')zlist()});
+bd.addEventListener('keydown',e=>{if(e.target.id==='zs'&&e.key==='Enter'){const x=$('zl').querySelector('[data-z]');if(x&&e.target.value.trim())znimm(x.dataset.z)}});
+bd.addEventListener('click',e=>{const z=e.target.closest('[data-z]'),f=e.target.closest('[data-f]'),k=e.target.closest('[data-n]')?.dataset.n;if(z)znimm(z.dataset.z);if(f){zfarbe=zfarbe===f.dataset.f?'':f.dataset.f;zlist()}
+ if(k==='end'){dlg.close();render();toast(`${num(zok)} Fotos zugeordnet. Wähle später dieselben Dateien, dann geht es bei den offenen weiter.`)}if(k==='skip'){zi++;zeig()}
+ if(k==='back')guard(async()=>{zi--;const h=zh.at(-1);if(h&&h[0]===zi){zh.pop();zok--;const[,o,ob]=h;if(ob){await put('photos',[[o.id,ob[0]]]);await put('thumbs',[[o.id,ob[1]]])}await save({...o,upd:Date.now()})}zeig()})});
+dlg.addEventListener('close',()=>{if(dlg.classList.contains('zu')){dlg.classList.remove('zu');URL.revokeObjectURL(zurl);render()}});
 let pickId=null,kind=null;
 function pick(k,id){kind=k;pickId=id;const f=$('file');f.value='';f.multiple=k==='fotos';f.accept={csv:'.xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ref:'.xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',bak:'',foto:'image/*',fotos:'image/*'}[k];f.click()}
 $('file').addEventListener('change',()=>{const fs=[...$('file').files];if(!fs.length)return;guard(async()=>{
  if(kind==='foto'){await addPhoto(pickId,fs[0]);render();await detail(pickId);toast('Foto gespeichert.')}
  if(kind==='fotos'){const by=new Map;for(const c of live())for(const k of[c.code,title(c)]){const x=cmp(k);if(x)by.set(x,by.has(x)&&by.get(x)!==c.id?null:c.id)}
-  let ok=0;const miss=[];for(const[i,f]of fs.entries()){toast(`Foto ${i+1} von ${fs.length}`,0,1);const id=by.get(cmp(f.name.replace(/\.[^.]+$/,'')));if(!id){miss.push(f.name);continue}try{await addPhoto(id,f);ok++}catch(e){if(e?.name==='QuotaExceededError')throw e;miss.push(f.name)}}
-  render();$('toast').hidden=true;if(miss.length){bd.innerHTML=`<div class="in"><h2>${num(ok)} Fotos zugeordnet, ${num(miss.length)} offen</h2><p>Bei diesen Dateien gab es kein eindeutiges Auto:</p><p class="soft" style="overflow-wrap:anywhere">${miss.slice(0,200).map(esc).join('<br>')}</p><button data-a="x">Schließen</button></div>`;dlg.showModal()}else toast(num(ok)+' Fotos zugeordnet.')}
+  let ok=0,skip=0;const miss=[],done=new Set(live().map(c=>c.pf).filter(Boolean));for(const[i,f]of fs.sort((a,b)=>col.compare(a.name,b.name)).entries()){if(done.has(f.name)){skip++;continue}toast(`Foto ${i+1} von ${fs.length}`,0,1);const id=by.get(cmp(f.name.replace(/\.[^.]+$/,'')));if(!id){miss.push(f);continue}try{await addPhoto(id,f);ok++}catch(e){if(e?.name==='QuotaExceededError')throw e;miss.push(f)}}
+  render();$('toast').hidden=true;if(miss.length){zq=miss;zi=0;zh=[];zok=ok;zfarbe='';zeig()}else toast(num(ok)+' Fotos zugeordnet.'+(skip?` ${num(skip)} waren schon erledigt.`:''))}
  if(kind==='csv'||kind==='ref')await csvStep(fs[0],kind);
  if(kind==='bak')await loadBak(fs[0])})});
 
@@ -221,9 +247,9 @@ async function csvStep(f,k){const buf=await f.arrayBuffer();let t,R;if(new Uint8
 bd.addEventListener('click',e=>{if(e.target.id!=='imp')return;guard(async()=>{const{R,H,k}=imp,M=F.map(([key])=>[key,+$('m-'+key).value]).filter(x=>x[1]>=0),rep=$('rep')?.checked;
  if(!M.some(([x])=>x==='name'||x==='code')){toast('Bitte mindestens Modell oder Hersteller-Code zuordnen.');return}
  const used=new Set(M.map(x=>x[1])),cnt=new Map,now=Date.now(),out=[];
- [...R].reverse().forEach((r,i)=>{const o={};for(const[key,j]of M)o[key]=(r[j]||'').trim();for(const d of DT)if(o[d])o[d]=iso(o[d]);const s=['maker','make','name','code','color'].map(x=>cmp(o[x])).join('|'),z=(cnt.get(s)||0)+1;cnt.set(s,z);o.id='x'+hash(s)+(z>1?'-'+z:'');o.src=hash(r.map((x,j)=>H[j]+'='+x.trim()).sort().join('|'));o.add=i+1;o.upd=1;const ex={};H.forEach((h,j)=>{if(!used.has(j)&&r[j]?.trim())ex[h]=r[j].trim()});if(Object.keys(ex).length)o.extra=ex;out.push(o)});
+ [...R].reverse().forEach((r,i)=>{const o={};for(const[key,j]of M)o[key]=(r[j]||'').trim();for(const d of DT)if(o[d])o[d]=iso(o[d]);if(o.price)o.price=eur(o.price);if(/^4\d{4}$/.test(o.nr||''))o.nr=iso(o.nr).split('-').slice(1).reverse().map(Number).join('/');if(!o.maker&&!o.make&&!o.name&&!o.code)return;const s=['maker','make','name','code','color'].map(x=>cmp(o[x])).join('|'),z=(cnt.get(s)||0)+1;cnt.set(s,z);o.id='x'+hash(s)+(z>1?'-'+z:'');o.src=hash(r.map((x,j)=>H[j]+'='+x.trim()).sort().join('|'));o.add=i+1;o.upd=1;const ex={};H.forEach((h,j)=>{if(!used.has(j)&&r[j]?.trim())ex[h]=r[j].trim()});if(Object.keys(ex).length)o.extra=ex;o.imp=Object.fromEntries(M.map(([x])=>[x,o[x]]).filter(x=>x[1]));out.push(o)});
  if(k==='ref'){await clear('ref');await put('ref',out.map(o=>[o.id,o]));ref=out;dlg.close();render();toast(num(out.length)+' Einträge zum Nachschlagen geladen.');return}
- const ch=[],ids=new Set(out.map(o=>o.id));let nw=0,up=0;const was=new Map;for(const o of out){const c=cars.get(o.id);was.set(o.id,c);if(!c){ch.push(o);nw++}else if(c.del||c.src!==o.src){ch.push({...c,...o,add:c.add,del:false,upd:now});c.del?nw++:up++}}
+ const ch=[],ids=new Set(out.map(o=>o.id));let nw=0,up=0;const was=new Map;for(const o of out){const c=cars.get(o.id);was.set(o.id,c);if(!c){ch.push(o);nw++}else if(c.del||c.src!==o.src){const old=c.imp||{},d={};for(const[x]of M)if((o[x]||'')!==(old[x]||'')&&(c.imp||o[x]))d[x]=o[x];ch.push({...c,...d,extra:o.extra,src:o.src,imp:o.imp,del:false,upd:now});if(c.del)nw++;else if(Object.keys(d).length)up++}}
  const gone=live().filter(c=>c.demo||(rep&&!ids.has(c.id)));for(const c of gone){was.set(c.id,c);ch.push({...c,del:true,upd:now})}
  await save(ch);navigator.storage?.persist?.().catch(()=>{});dlg.close();view='autos';render();const real=gone.filter(c=>!c.demo).length;toast(`${num(nw)} Autos neu${up?`, ${num(up)} aktualisiert`:''}${out.length-nw-up?`, ${num(out.length-nw-up)} unverändert`:''}${real?`, ${num(real)} entfernt`:''}.`,()=>guard(async()=>{const t=Date.now();await save(ch.map(c=>{const o=was.get(c.id);return o?{...clean(o),upd:t}:{...c,del:true,upd:t}}));render()}))})});
 
@@ -232,21 +258,27 @@ const framed=(()=>{try{return self!==top}catch{return true}})();
 async function out(filename,blob){if(framed&&window.claude?.use){const d=await claude.use('downloads');if(!d)throw Error('Speichern ist in dieser Ansicht nicht möglich');await d.save({filename,data:blob});return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 const day=()=>new Date().toLocaleDateString('sv-SE');
-$('csvx').onclick=()=>guard(async()=>{const L=live(),X=[...new Set(L.flatMap(c=>Object.keys(c.extra||{})))],z=v=>'"'+String(v??'').replace(/"/g,'""')+'"';await out(`Modellautos-${day()}.csv`,new Blob(['\uFEFF'+[[...F.map(f=>f[1]),...X].map(z).join(';'),...L.map(c=>[...F.map(f=>DT.includes(f[0])?ger(c[f[0]]||''):c[f[0]]),...X.map(x=>c.extra?.[x])].map(z).join(';'))].join('\r\n')],{type:'text/csv'}))});
+$('csvx').onclick=()=>guard(async()=>{const L=live(),X=[...new Set(L.flatMap(c=>Object.keys(c.extra||{})))],z=v=>'"'+String(v??'').replace(/"/g,'""')+'"';await out(`Modellautos-${day()}.csv`,new Blob(['\uFEFF'+[[...F.map(f=>f[1]),...X].map(z).join(';'),...L.map(c=>[...F.map(f=>DT.includes(f[0])?ger(c[f[0]]||''):f[0]==='price'&&isP(c.price)?c.price.replace('.',','):c[f[0]]),...X.map(x=>c.extra?.[x])].map(z).join(';'))].join('\r\n')],{type:'text/csv'}))});
 /* Format: "MGAR1", 12-stellige JSON-Länge, JSON, danach je Auto Foto und Vorschaubild */
-$('bak').onclick=()=>guard(async()=>{const ph=[],bl=[];for(const c of live().filter(c=>c.photo)){const b=await get('photos',c.id),t=await get('thumbs',c.id);if(b&&t){ph.push([c.id,b.size,t.size]);bl.push(b,t)}}
+$('bak').onclick=()=>guard(async()=>{const ph=[],bl=[];for(const c of live().filter(c=>c.photo)){const b=await get('photos',c.id),t=await get('thumbs',c.id);if(b&&t){ph.push([c.id,b.size,t.size]);bl.push(b,t)}for(let i=0;i<(c.more||0);i++){const k=c.id+'~'+(i+2),x=await get('photos',k);if(x){ph.push([k,x.size,0]);bl.push(x)}}}
  const j=new Blob([JSON.stringify({cars:[...cars.values()].filter(c=>!c.demo).map(clean),ref,ph})]);await out(`Modellgarage-${day()}.${framed?'txt':'bin'}`,new Blob(['MGAR1',String(j.size).padStart(12,'0'),j,...bl],{type:'application/octet-stream'}));ls.set('bak',new Date().toLocaleDateString('de-DE'));daten();toast('Sicherung erstellt.')});
 async function loadBak(f){const h=await f.slice(0,17).text();if(!h.startsWith('MGAR1')){toast('Das ist keine Sicherung der Modellgarage.');return}const L=+h.slice(5),d=JSON.parse(await f.slice(17,17+L).text());let p=17+L;const pos=new Map;for(const[id,a,b]of d.ph){pos.set(id,[p,a,b]);p+=a+b}if(p>f.size){toast('Die Sicherung ist unvollständig.');return}
- const now=Date.now(),win=[];for(const c of d.cars){const m=cars.get(c.id);if(m&&m.upd>=c.upd)continue;const w=pos.get(c.id);if(w&&m?.photo!==c.photo){const[o,a,b]=w;await put('photos',[[c.id,new Blob([await f.slice(o,o+a).arrayBuffer()],{type:'image/jpeg'})]]);await put('thumbs',[[c.id,new Blob([await f.slice(o+a,o+a+b).arrayBuffer()],{type:'image/jpeg'})]])}win.push(c);if(win.length%50===0)toast(`${num(win.length)} von ${num(d.cars.length)}`,0,1)}
- const demo=live().filter(c=>c.demo).map(c=>({...c,del:true,upd:now}));await save([...win,...demo]);if(d.ref?.length&&!ref.length){ref=d.ref;await put('ref',ref.map(o=>[o.id,o]))}
- navigator.storage?.persist?.().catch(()=>{});view='autos';render();toast(`${num(win.length)} Einträge aus der Sicherung übernommen.`)}
+ const now=Date.now(),win=[],part=async(o,n)=>new Blob([await f.slice(o,o+n).arrayBuffer()],{type:'image/jpeg'});let nr=0,neu=0,PB=[],TB=[];const flush=async()=>{await put('photos',PB);await put('thumbs',TB);await save(win.splice(0));PB=[];TB=[]};
+ for(let c of d.cars){if(++nr%50===0){await flush();toast(`${num(nr)} von ${num(d.cars.length)} geladen`,0,1)}const m=cars.get(c.id),w=pos.get(c.id);
+  if(m&&m.upd>=c.upd){if(m.del||m.photo||!w){if(!m.del&&m.more)for(let i=0;i<m.more;i++){const k=c.id+'~'+(i+2),x=pos.get(k);if(x&&!await get('photos',k))PB.push([k,await part(x[0],x[1])])}if(!(c.upd===2&&m.upd>2&&!m.del))continue}
+   /* Umzug aus der alten App: eigene Änderungen behalten, nur Lücken füllen */
+   c={...(c.upd===2?c:{}),...Object.fromEntries(Object.entries(m).filter(([k,v])=>v!==''&&v!=null&&k!=='_t')),photo:m.photo||c.photo,more:m.more||c.more,upd:now}}
+  if(w&&m?.photo!==c.photo){const[o,a,b]=w;PB.push([c.id,await part(o,a)]);TB.push([c.id,await part(o+a,b)]);for(let i=0;i<(c.more||0);i++){const k=c.id+'~'+(i+2),x=pos.get(k);if(x)PB.push([k,await part(x[0],x[1])])}}win.push(c);neu++}
+ await flush();
+ const demo=live().filter(c=>c.demo).map(c=>({...c,del:true,upd:now}));await save(demo);if(d.ref?.length&&!ref.length){ref=d.ref;await put('ref',ref.map(o=>[o.id,o]))}
+ navigator.storage?.persist?.().catch(()=>{});view='autos';render();toast(`${num(neu)} Einträge aus der Sicherung übernommen.`)}
 
 /* Bedienung */
 document.addEventListener('click',e=>{const t=e.target,c=t.closest('.car'),v=t.closest('nav [data-v]'),b=t.closest('.bay'),p=t.closest('[data-p]'),k=t.closest('[data-pick]');
- if(c)detail(c.dataset.id);if(v){view=v.dataset.v;path=[];render();scrollTo(0,0)}if(b){path.push(b.dataset.b);orte()}if(p){path=path.slice(0,+p.dataset.p);orte()}if(k)pick(k.dataset.pick);
+ if(c){seq=view==='orte'?[...$('here').querySelectorAll('.car')].map(x=>x.dataset.id):shown.map(x=>x.id);detail(c.dataset.id)}if(v){clearTimeout(qt);q=$('q').value;view=v.dataset.v;path=[];render();scrollTo(0,0)}if(b){path.push(b.dataset.b);orte()}if(p){path=path.slice(0,+p.dataset.p);orte()}if(k)pick(k.dataset.pick);
  if(t.id==='new'){const s=q.trim();form(/^(?=.*\d)[a-z0-9-]{4,8}$/i.test(s)?{date:day(),code:s.toUpperCase()}:{date:day(),name:s})}
  if(t.id==='nodemo')guard(async()=>{const D=live().filter(c=>c.demo);await save(D.map(c=>({...c,del:true,upd:Date.now()})));render()})});
-let qt;$('q').addEventListener('input',()=>{q=$('q').value;clearTimeout(qt);qt=setTimeout(()=>{if(view!=='autos'){view='autos';render()}else autos()},120)});
+$('q').addEventListener('input',()=>{q=$('q').value;clearTimeout(qt);qt=setTimeout(()=>{if(view!=='autos'){view='autos';render()}else autos()},120)});
 $('q').addEventListener('keydown',e=>e.key==='Enter'&&$('q').blur());
 $('fm').onchange=$('fb').onchange=$('so').onchange=autos;$('vt').onclick=()=>{mode=mode==='list'?'grid':'list';ls.set('mode',mode);autos()};
 $('add').onclick=()=>form({date:day()});$('refx').onclick=()=>guard(async()=>{const old=ref;await clear('ref');ref=[];daten();toast('Nachschlageliste geleert.',()=>put('ref',old.map(o=>[o.id,o])).then(()=>{ref=old;daten()}))});
@@ -256,7 +288,7 @@ async function start(h={}){await open();for(const c of await all('cars').catch((
  if(!cars.size)await save(DEMO.map((d,i)=>({id:'demo'+i,demo:true,make:d[0],name:d[1],maker:d[2],code:'BSP'+String(i+1).padStart(2,'0'),color:d[3],place:d[4],drawer:d[5],box:d[6],slot:d[7],add:100-i,upd:1})));
  if(h.q){q=h.q;$('q').value=q}if(h.view)view=h.view;render();if(h.draft)form(h.draft)}
 window.claude?.hot?.snapshot(()=>({q,view,draft}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-if(!framed&&(location.protocol==='https:'||location.hostname==='localhost')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+if(!framed&&(location.protocol==='https:'||location.hostname==='localhost')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const sw=navigator.serviceWorker;if(sw){const alt=!!sw.controller;sw.addEventListener('controllerchange',()=>alt&&toast('Eine neue Fassung ist da. Bitte die App schließen und neu öffnen.',0,1));sw.register('sw.js').catch(()=>{})}}
 }
 </script>
 </body>
