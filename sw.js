@@ -1,5 +1,5 @@
 // Hält die App offline verfügbar. Bei Änderungen an der App die Nummer erhöhen.
-const CACHE = 'modellgarage-17';
+const CACHE = 'modellgarage-18';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 // Texterkennung: groß und unverändert, bleibt deshalb über neue Fassungen hinweg gespeichert.
 const OCR = 'mg-ocr-1';
